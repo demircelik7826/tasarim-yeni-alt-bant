@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Karabük Alt Bant</title>
+<title>Şeffaf Alt Bant</title>
 
 <style>
 html, body {
@@ -16,20 +17,24 @@ html, body {
 }
 
 canvas {
+  position: fixed;
+  left: 0;
+  bottom: 0;
   width: 100%;
   height: 100%;
-  display: block;
+  object-fit: contain;
   background: transparent;
+}
+video {
+  display: none;
 }
 </style>
 </head>
 
 <body>
 
-<video id="video" autoplay muted loop playsinline
-       crossorigin="anonymous"
-       src="IMG_4484.MP4"
-       style="display:none">
+<video id="video" autoplay muted loop playsinline>
+  <source src="IMG_4484.MP4" type="video/mp4">
 </video>
 
 <canvas id="canvas"></canvas>
@@ -37,17 +42,20 @@ canvas {
 <script>
 const video = document.getElementById("video");
 const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d", { willReadFrequently: true });
+const ctx = canvas.getContext("2d", {
+  willReadFrequently: true
+});
 
-function draw() {
+video.addEventListener("loadedmetadata", () => {
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  video.play();
+});
+
+function removeGreen() {
   if (video.readyState >= 2) {
-    if (canvas.width !== video.videoWidth ||
-        canvas.height !== video.videoHeight) {
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-    }
-
-    ctx.drawImage(video, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
     const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const pixels = frame.data;
@@ -57,7 +65,7 @@ function draw() {
       const g = pixels[i + 1];
       const b = pixels[i + 2];
 
-      if (g > 90 && g > r * 1.25 && g > b * 1.15) {
+      if (g > 90 && g > r * 1.25 && g > b * 1.25) {
         pixels[i + 3] = 0;
       }
     }
@@ -65,13 +73,10 @@ function draw() {
     ctx.putImageData(frame, 0, 0);
   }
 
-  requestAnimationFrame(draw);
+  requestAnimationFrame(removeGreen);
 }
 
-video.addEventListener("loadeddata", () => {
-  video.play();
-  draw();
-});
+video.addEventListener("play", removeGreen);
 </script>
 
 </body>
