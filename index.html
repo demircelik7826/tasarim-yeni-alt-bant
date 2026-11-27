@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alt Bant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Şeffaf Alt Bant</title>
 <style>
 html, body {
   margin: 0;
@@ -15,18 +16,50 @@ html, body {
 }
 video {
   position: fixed;
-  left: 0;
-  bottom: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: transparent;
 }
 </style>
 </head>
 <body>
-<video autoplay muted loop playsinline>
+<video id="video" autoplay muted loop playsinline>
   <source src="IMG_4484.MP4" type="video/mp4">
 </video>
+<script>
+const video = document.getElementById("video");
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+function removeGreen() {
+  if (!video.videoWidth) {
+    requestAnimationFrame(removeGreen);
+    return;
+  }
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  ctx.drawImage(video, 0, 0);
+
+  const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const pixels = frame.data;
+
+  for (let i = 0; i < pixels.length; i += 4) {
+    const r = pixels[i];
+    const g = pixels[i + 1];
+    const b = pixels[i + 2];
+
+    if (g > 90 && g > r * 1.25 && g > b * 1.20) {
+      pixels[i + 3] = 0;
+    }
+  }
+
+  ctx.putImageData(frame, 0, 0);
+  requestAnimationFrame(removeGreen);
+}
+
+video.addEventListener("play", removeGreen);
+</script>
 </body>
 </html>
